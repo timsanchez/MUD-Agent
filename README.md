@@ -23,7 +23,9 @@ This document outlines the plan for developing an agent that connects to a MUD s
 
 *   Integrate the LLM:  Set up API calls to the chosen LLM provider or load a local LLM.
 *   Develop Prompt Engineering:  Craft prompts that provide the LLM with the MUD state and instruct it to plan actions.  Experiment with different prompt formats.
+*   Implement player interaction: The LLM will communicate with the implementor, Tummy, and will respond to commands and suggestions inside the MUD
 *   Implement Action Planning:  The LLM will analyze the MUD state and generate a plan (e.g., "go north", "attack goblin", "examine chest").
+*   Implement Action Tracking: The agent will store information about its actions and reasoning in a database for analysis and potential training of other agents.
 *   Implement a basic feedback loop: Send the LLM's planned action to the MUD and observe the result.
 
 **Stage 3: Command Generation & Refinement**
