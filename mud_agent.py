@@ -7,8 +7,8 @@ import time
 MUD_HOST = "127.0.0.1"
 MUD_PORT = 8000
 OLLAMA_MODEL = "gemma3:12b"  # Or your preferred Ollama model
-USERNAME = "Gemmabot"
-PASSWORD = "Gemmabot"
+USERNAME = "Hello"
+PASSWORD = "Hello"
 TIMEOUT = 120  # Timeout in seconds
 
 
@@ -54,40 +54,26 @@ def main():
 
     try:
         # Login sequence
-        mud_socket.sendall(b"hello\n")
+        #mud_socket.sendall(b"hello\n")
         response = mud_socket.recv(1024).decode()
-        print(f"Received: {response}\n\n")
+        print(f"1 Received: {response}\n\n")
 
-        if """
-THIS IS A MUD BASED ON.....
-
-                                ROM Version 2.4 beta
-
-              Original DikumUD by Hans Staerfeldt, Katja Nyboe,
-              Tom Madsen, Michael Seifert, and Sebastian Hammer
-              Based on MERC 2.1 code by Hatchet, Furey, and Kahn
-              ROM 2.4 copyright (c) 1993-1998 Russ Taylor
-
-Please note that this MUD is still in very early stages of development.
-But feel free to take a look around. If there are any problems, please
-tosse me an email at supermrtim [at] hotmail [dot] com.
-
-By what name do you wish to be known?""" in response:
+        if "By what name do you wish to be known?" in response:
             mud_socket.sendall(USERNAME.encode() + b"\n")
-            response = mud_socket.recv(1024).decode()
-            print(f"Received: {response}")
+            #response = mud_socket.recv(1024).decode()
+            print(f"2 Received: {response}")
 
         if "Password:" in response:
             mud_socket.sendall(PASSWORD.encode() + b"\n")
-            response = mud_socket.recv(1024).decode()
-            print(f"Received: {response}")
+            #response = mud_socket.recv(1024).decode()
+            print(f"3 Received: {response}")
 
         # Main interaction loop
-        response = mud_socket.recv(1024).decode()
-        print(f"Received: {response}")
+        #response = mud_socket.recv(1024).decode()
+        print(f"4 Received: {response}")
 
         parsed_response = parse_mud_response(response)
-        print(f"Parsed Response: {parsed_response}")
+        print(f"5 Parsed Response: {parsed_response}")
 
         # Example: Send a prompt to the LLM based on the parsed response
         prompt = f"You are an agent in a MUD game. The current room description is: {parsed_response.get('room_description', 'Unknown')}. What should you do?"
