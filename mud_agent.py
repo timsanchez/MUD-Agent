@@ -3,9 +3,9 @@ import re
 import ollama
 
 # Configuration (replace with your actual values)
-MUD_HOST = "your_mud_host"
-MUD_PORT = 12345
-OLLAMA_MODEL = "llama2"  # Or your preferred Ollama model
+MUD_HOST = "127.0.0.1"
+MUD_PORT = 8000
+OLLAMA_MODEL = "gemma3:12b"  # Or your preferred Ollama model
 
 def connect_to_mud(host, port):
    """Connects to the MUD server."""
