@@ -6,11 +6,10 @@ import time
 # Configuration (replace with your actual values)
 MUD_HOST = "127.0.0.1"
 MUD_PORT = 8000
-OLLAMA_MODEL = "gemma3:12b"  # Or your preferred Ollama model
+OLLAMA_MODEL = "gemma3:12b" 
 USERNAME = "Hello"
 PASSWORD = "Hello"
-TIMEOUT = 120  # Timeout in seconds
-
+TIMEOUT = 120 
 
 def connect_to_mud(host, port):
     """Connects to the MUD server."""
@@ -54,26 +53,42 @@ def main():
 
     try:
         # Login sequence
-        #mud_socket.sendall(b"hello\n")
-        response = mud_socket.recv(1024).decode()
-        print(f"1 Received: {response}\n\n")
+        mud_socket.sendall(b"hello\n")
 
-        if "By what name do you wish to be known?" in response:
-            mud_socket.sendall(USERNAME.encode() + b"\n")
-            #response = mud_socket.recv(1024).decode()
-            print(f"2 Received: {response}")
+        # Wait for "By what name do you wish to be known?"
+        while True:
+            try:
+                response = mud_socket.recv(1024).decode()
+                if "By what name do you wish to be known?" in response:
+                    print("Found username prompt.")
+                    mud_socket.sendall(USERNAME.encode() + b"\n")
+                    break
+                print("Waiting for username prompt...")
+                time.sleep(1)  # Wait a bit before checking again
+            except socket.timeout:
+                print("Timeout waiting for username prompt. Exiting.")
+                return
 
-        if "Password:" in response:
-            mud_socket.sendall(PASSWORD.encode() + b"\n")
-            #response = mud_socket.recv(1024).decode()
-            print(f"3 Received: {response}")
+        # Wait for "Password:"
+        while True:
+            try:
+                response = mud_socket.recv(1024).decode()
+                if "Password:" in response:
+                    print("Found password prompt.")
+                    mud_socket.sendall(PASSWORD.encode() + b"\n")
+                    break
+                print("Waiting for password prompt...")
+                time.sleep(1)  # Wait a bit before checking again
+            except socket.timeout:
+                print("Timeout waiting for password prompt. Exiting.")
+                return
 
         # Main interaction loop
-        #response = mud_socket.recv(1024).decode()
-        print(f"4 Received: {response}")
+        response = mud_socket.recv(1024).decode()
+        print(f"Received: {response}")
 
         parsed_response = parse_mud_response(response)
-        print(f"5 Parsed Response: {parsed_response}")
+        print(f"Parsed Response: {parsed_response}")
 
         # Example: Send a prompt to the LLM based on the parsed response
         prompt = f"You are an agent in a MUD game. The current room description is: {parsed_response.get('room_description', 'Unknown')}. What should you do?"
@@ -91,8 +106,6 @@ def main():
             mud_socket.close()
         except:
             pass
-        return
-
     finally:
         try:
             mud_socket.close()
