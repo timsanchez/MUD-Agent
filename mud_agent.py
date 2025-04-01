@@ -1,6 +1,7 @@
 import socket
 import re
 import ollama
+import time
 
 # Configuration (replace with your actual values)
 MUD_HOST = "127.0.0.1"
@@ -8,12 +9,14 @@ MUD_PORT = 8000
 OLLAMA_MODEL = "gemma3:12b"  # Or your preferred Ollama model
 USERNAME = "Gemmabot"
 PASSWORD = "Gemmabot"
+TIMEOUT = 120  # Timeout in seconds
 
 
 def connect_to_mud(host, port):
     """Connects to the MUD server."""
     try:
         mud_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        mud_socket.settimeout(TIMEOUT)  # Set the timeout
         mud_socket.connect((host, port))
         print(f"Connected to MUD at {host}:{port}")
         return mud_socket
@@ -49,54 +52,66 @@ def main():
     if not mud_socket:
         return
 
-    # Login sequence
-    #mud_socket.sendall(b"\n")
-    print("Connected.")
-    response = mud_socket.recv(1024).decode()
-    print(f"Received: {response}\n\n")
+    try:
+        # Login sequence
+        mud_socket.sendall(b"hello\n")
+        response = mud_socket.recv(1024).decode()
+        print(f"Received: {response}\n\n")
 
-    if """
+        if """
 THIS IS A MUD BASED ON.....
 
                                 ROM Version 2.4 beta
 
-               Original DikuMUD by Hans Staerfeldt, Katja Nyboe,
-               Tom Madsen, Michael Seifert, and Sebastian Hammer
-               Based on MERC 2.1 code by Hatchet, Furey, and Kahn
-               ROM 2.4 copyright (c) 1993-1998 Russ Taylor
+              Original DikumUD by Hans Staerfeldt, Katja Nyboe,
+              Tom Madsen, Michael Seifert, and Sebastian Hammer
+              Based on MERC 2.1 code by Hatchet, Furey, and Kahn
+              ROM 2.4 copyright (c) 1993-1998 Russ Taylor
 
 Please note that this MUD is still in very early stages of development.
 But feel free to take a look around. If there are any problems, please
-toss me an email at supermrtim [at] hotmail [dot] com.
+tosse me an email at supermrtim [at] hotmail [dot] com.
 
 By what name do you wish to be known?""" in response:
-        mud_socket.sendall(USERNAME.encode() + b"\n")
+            mud_socket.sendall(USERNAME.encode() + b"\n")
+            response = mud_socket.recv(1024).decode()
+            print(f"Received: {response}")
+
+        if "Password:" in response:
+            mud_socket.sendall(PASSWORD.encode() + b"\n")
+            response = mud_socket.recv(1024).decode()
+            print(f"Received: {response}")
+
+        # Main interaction loop
         response = mud_socket.recv(1024).decode()
         print(f"Received: {response}")
 
-    if "Password:" in response:
-        mud_socket.sendall(PASSWORD.encode() + b"\n")
-        response = mud_socket.recv(1024).decode()
-        print(f"Received: {response}")
+        parsed_response = parse_mud_response(response)
+        print(f"Parsed Response: {parsed_response}")
 
-    # Main interaction loop
-    response = mud_socket.recv(1024).decode()
-    print(f"Received: {response}")
+        # Example: Send a prompt to the LLM based on the parsed response
+        prompt = f"You are an agent in a MUD game. The current room description is: {parsed_response.get('room_description', 'Unknown')}. What should you do?"
+        llm_response = get_llm_response(prompt)
 
-    parsed_response = parse_mud_response(response)
-    print(f"Parsed Response: {parsed_response}")
+        if llm_response:
+            print(f"LLM Response: {llm_response}")
+            mud_socket.sendall(llm_response.encode() + b"\n")  # Send LLM's suggestion to MUD
+        else:
+            print("No LLM response.")
 
-    # Example: Send a prompt to the LLM based on the parsed response
-    prompt = f"You are an agent in a MUD game. The current room description is: {parsed_response.get('room_description', 'Unknown')}. What should you do?"
-    llm_response = get_llm_response(prompt)
+    except socket.timeout:
+        print("Connection timed out. Closing connection.")
+        try:
+            mud_socket.close()
+        except:
+            pass
+        return
 
-    if llm_response:
-        print(f"LLM Response: {llm_response}")
-        mud_socket.sendall(llm_response.encode() + b"\n")  # Send LLM's suggestion to MUD
-    else:
-        print("No LLM response.")
-
-    mud_socket.close()
+    finally:
+        try:
+            mud_socket.close()
+        except:
+            pass
 
 
 if __name__ == "__main__":
