@@ -50,16 +50,31 @@ def main():
         return
 
     # Login sequence
-    mud_socket.sendall(b"hello\n")
+    #mud_socket.sendall(b"\n")
+    print("Connected.")
     response = mud_socket.recv(1024).decode()
-    print(f"Received: {response}")
+    print(f"Received: {response}\n\n")
 
-    if "What is your username?" in response:
+    if """
+THIS IS A MUD BASED ON.....
+
+                                ROM Version 2.4 beta
+
+               Original DikuMUD by Hans Staerfeldt, Katja Nyboe,
+               Tom Madsen, Michael Seifert, and Sebastian Hammer
+               Based on MERC 2.1 code by Hatchet, Furey, and Kahn
+               ROM 2.4 copyright (c) 1993-1998 Russ Taylor
+
+Please note that this MUD is still in very early stages of development.
+But feel free to take a look around. If there are any problems, please
+toss me an email at supermrtim [at] hotmail [dot] com.
+
+By what name do you wish to be known?""" in response:
         mud_socket.sendall(USERNAME.encode() + b"\n")
         response = mud_socket.recv(1024).decode()
         print(f"Received: {response}")
 
-    if "What is your password?" in response:
+    if "Password:" in response:
         mud_socket.sendall(PASSWORD.encode() + b"\n")
         response = mud_socket.recv(1024).decode()
         print(f"Received: {response}")
