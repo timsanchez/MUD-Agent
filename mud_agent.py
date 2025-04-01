@@ -3,9 +3,8 @@ import re
 import ollama
 import time
 from langchain.prompts import PromptTemplate
-from langchain.llms import Ollama
-
-from state_trakcer import StateTracker
+from langchain_community.llms import Ollama
+from state_tracker import StateTracker
 
 # Configuration (replace with your actual values)
 MUD_HOST = "127.0.0.1"
@@ -16,7 +15,7 @@ PASSWORD = "Hello"
 TIMEOUT = 120
 
 # Initialize StateTracker
-state_trakcer = StateTracker()
+state_tracker = StateTracker()
 
 # Initialize Langchain
 olllama_llm = Ollama(model=OLLAMA_MODEL)
@@ -63,7 +62,6 @@ def main():
 
   try:
       # Login sequence
-      mud_socket.sendall(b"hello\n")
 
       # Wait for "By what name do you wish to be known?"
       while True:
@@ -100,7 +98,7 @@ def main():
       # Get initial room description
       response = mud_socket.recv(1024).decode('latin-1')
       parsed_response = parse_mud_response(response)
-      state_trakcer.update_location(parsed_response["room_name"])
+      state_tracker.update_location(parsed_response["room_name"])
 
       while True:
           # Construct prompt with state information
@@ -114,9 +112,9 @@ def main():
           prompt = PromptTemplate(
               template=prompt_template,
               input_values={
-                  "location": state_trakcer.location,
-                  "health": state_trakcer.health,
-                  "inventory": state_trakcer.inventory,
+                  "location": state_tracker.location,
+                  "health": state_tracker.health,
+                  "inventory": state_tracker.inventory,
                   "room_description": parsed_response["room_description"]
               }
           )
@@ -133,7 +131,7 @@ def main():
           response = mud_socket.recv(1024).decode('latin-1')
           parsed_response = parse_mud_response(response)
           if parsed_response:
-              state_trakcer.update_location(parsed_response["room_name"])
+              state_tracker.update_location(parsed_response["room_name"])
 
   except socket.timeout:
       print("Connection timed out. Closing connection.")

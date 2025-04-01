@@ -1,4 +1,5 @@
 import dataclasses
+from langchain_community.llms import Ollama
 
 @dataclasses.dataclass
 class StateTracker:
@@ -7,7 +8,7 @@ class StateTracker:
    """
    location: str = ""
    health: int = 100
-   inventory: list = []
+   inventory: list = dataclasses.field(default_factory=list)
 
    def update_location(self, new_location: str):
        """Updates the agent's location."""
