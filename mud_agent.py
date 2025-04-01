@@ -58,7 +58,7 @@ def main():
         # Wait for "By what name do you wish to be known?"
         while True:
             try:
-                response = mud_socket.recv(1024).decode('latin-1')
+                response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
                 if "By what name do you wish to be known?" in response:
                     print("Found username prompt.")
                     mud_socket.sendall(USERNAME.encode() + b"\n")
@@ -72,7 +72,7 @@ def main():
         # Wait for "Password:"
         while True:
             try:
-                response = mud_socket.recv(1024).decode('latin-1')
+                response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
                 if "Password:" in response:
                     print("Found password prompt.")
                     mud_socket.sendall(PASSWORD.encode() + b"\n")
@@ -84,7 +84,7 @@ def main():
                 return
 
         # Main interaction loop
-        response = mud_socket.recv(1024).decode('latin-1')
+        response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
         print(f"Received: {response}")
 
         parsed_response = parse_mud_response(response)
