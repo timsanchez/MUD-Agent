@@ -1,0 +1,4 @@
+# requirements.txt
+langchain==0.0.231
+ollama==0.2.27
+dataclasses==0.0.2
