@@ -53,15 +53,17 @@ def main():
 
     try:
         # Login sequence
-        mud_socket.sendall(b"hello\n")
+        #mud_socket.sendall(b"hello\n")
 
         # Wait for "By what name do you wish to be known?"
         while True:
             try:
                 response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
+                print(f"Received: {response}")
                 if "By what name do you wish to be known?" in response:
                     print("Found username prompt.")
                     mud_socket.sendall(USERNAME.encode() + b"\n")
+                    time.sleep(1)
                     break
                 print("Waiting for username prompt...")
                 time.sleep(1)  # Wait a bit before checking again
@@ -73,32 +75,70 @@ def main():
         while True:
             try:
                 response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
+                print(f"Received: {response}")
                 if "Password:" in response:
                     print("Found password prompt.")
                     mud_socket.sendall(PASSWORD.encode() + b"\n")
+                    time.sleep(1)
                     break
                 print("Waiting for password prompt...")
                 time.sleep(1)  # Wait a bit before checking again
             except socket.timeout:
                 print("Timeout waiting for password prompt. Exiting.")
                 return
+        """
+        # Wait for "Reconnect"
+        while True:
+            try:
+                response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
+                print(f"Received: {response}")
+                if "Reconnecting. Type replay to see missed tells." in response:
+                    print("Found reconnect prompt.")
+                    mud_socket.sendall(b"\n")
+                    time.sleep(1)
+                    break
+                print("Waiting for continue prompt...")
+                time.sleep(1)  # Wait a bit before checking again
+            except socket.timeout:
+                print("Timeout waiting for reconnect prompt. Exiting.")
+                return
+       """
 
-        # Main interaction loop
-        response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
-        print(f"Received: {response}")
+        # [Hit Return to continue]
+        while True:
+            try:
+                response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
+                print(f"Received: {response}")
+                if "[Hit Return to continue]" in response:
+                    print("Found password prompt.")
+                    mud_socket.sendall(b"\n")
+                    time.sleep(1)
+                    break
+                print("Waiting for continue prompt...")
+                time.sleep(1)  # Wait a bit before checking again
+            except socket.timeout:
+                print("Timeout waiting for continue prompt. Exiting.")
+                return
+        counter = 0
+        while True & counter < 10:
+            # Main interaction loop
+            response = mud_socket.recv(1024).decode('latin-1')  # Changed encoding here
+            print(f"Main interaction loop response. Received: {response}")
 
-        parsed_response = parse_mud_response(response)
-        print(f"Parsed Response: {parsed_response}")
+            parsed_response = parse_mud_response(response)
+            print(f"Parsed Response: {parsed_response}")
 
-        # Example: Send a prompt to the LLM based on the parsed response
-        prompt = f"You are an agent in a MUD game. The current room description is: {parsed_response.get('room_description', 'Unknown')}. What should you do?"
-        llm_response = get_llm_response(prompt)
+            # Example: Send a prompt to the LLM based on the parsed response
+            prompt = f"You are an agent in a MUD game. The current room description is: {response}. What should you do? Respond with your command."
+            llm_response = get_llm_response(prompt)
 
-        if llm_response:
-            print(f"LLM Response: {llm_response}")
-            mud_socket.sendall(llm_response.encode() + b"\n")  # Send LLM's suggestion to MUD
-        else:
-            print("No LLM response.")
+            if llm_response:
+                print(f"LLM Response: {llm_response}")
+                mud_socket.sendall(llm_response.encode() + b"\n")  # Send LLM's suggestion to MUD
+            else:
+                print("No LLM response.")
+            counter += 1
+            time.sleep(1)
 
     except socket.timeout:
         print("Connection timed out. Closing connection.")
