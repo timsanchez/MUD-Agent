@@ -36,12 +36,6 @@ def connect_to_mud(host, port):
 def parse_mud_response(response):
   """Parses the MUD response and extracts relevant information."""
   lines = response.splitlines(False)
-  print(f"\n------------------------------------\n")
-  #for line in lines:
-  #    print(f"Line: {line}\n")
-  print(lines)
-
-  print(f"\n------------------------------------ NO MORE LINES\n")
 
   if len(lines) >= 2:
       room_name = lines[0].strip()
@@ -50,8 +44,6 @@ def parse_mud_response(response):
       for i in range(2, len(lines)):
           room_description += lines[i].strip() + "\n"
 
-      print(f"Room Name: {room_name}\n\n")
-      print(f"Room Description: {room_description}\n\n")
       return {"room_name": room_name, "room_description": room_description}
   else:
       return {response}
@@ -115,24 +107,15 @@ def main():
 
       while True:
           # Construct prompt with state information
-          prompt_template = """You are an agent in a MUD game.
-          Your current location is: {state_tracker.location}.
-          Your health is: {state_tracker.health}.
-          Your inventory is: {state_tracker.inventory}.
-          The entire context of what you last saw was: {response}.
-          If you need location information, respond with look. Don't send the look command twice in a row.
-          If you need health information, respond with score. Don't send the score command twice in a row.
-          If you want to view your inventory, respond with inventory. Don't send the inventory score twice in a row.
-          Your responses are one word commands.
-          You want to find something to kill so you can raise your level.
-          You don't like standing in the same room all the time. Respond with your command."""
+          prompt_template = f"You are an agent in a MUD game. The current room description is: {response}. What should you do? Respond with your command."
+
 
           prompt = PromptTemplate(
               template=prompt_template,
               input_values={
-                  "location": state_tracker.location,
-                  "health": state_tracker.health,
-                  "inventory": state_tracker.inventory,
+                  #"location": state_tracker.location,
+                  #"health": state_tracker.health,
+                  #"inventory": state_tracker.inventory,
                   "response": response
               }
           )
@@ -149,11 +132,11 @@ def main():
 
           # Receive next response from MUD
           response = mud_socket.recv(1024).decode('latin-1')
-          print("Response: \n", response)
+          #print("Response: \n", response)
           parsed_response = parse_mud_response(response)
-          if parsed_response:
-              print(f"Parsed Response: {parsed_response}\n\n")
-              state_tracker.update_location(parsed_response["room_name"])
+          #if parsed_response:
+              #print(f"Parsed Response: {parsed_response}\n\n")
+              #state_tracker.update_location(parsed_response["room_name"])
 
   except socket.timeout:
       print("Connection timed out. Closing connection.")
