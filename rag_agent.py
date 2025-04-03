@@ -1,10 +1,10 @@
 import os
 from langchain.llms import Ollama
-from langchain.chains.conversational_retrieval import ConversationalRetrievalChain
+from langchain.chains import ConversationalRetrievalChain  # Updated import
 from langchain.vectorstores import Chroma
 from langchain.document_loaders import TextLoader
 from langchain.text_splitter import CharacterTextSplitter
-from langchain.embeddings import OllamaEmbeddings # Import OllamaEmbeddings
+from langchain.embeddings import OllamaEmbeddings  # Import OllamaEmbeddings
 
 # Replace with your Ollama model name
 OLLAMA_MODEL = "hello" # Or any other Ollama model you have
@@ -35,7 +35,7 @@ def create_rag_agent(document_path, ollama_model):
  # Create the conversational retrieval chain
  ollama_llm = Ollama(model=ollama_model)
  qa_chain = ConversationalRetrievalChain.from_llm(
-     ollama_llm, retriever=db.as_retriever(search_kwargs={"k": 2})
+    ollama_llm, retriever=db.as_retriever(search_kwargs={"k": 2})
  )
 
  return qa_chain
@@ -44,15 +44,15 @@ def create_rag_agent(document_path, ollama_model):
 if __name__ == "__main__":
  # Create a dummy document for testing
  with open("test_document.txt", "w") as f:
-     f.write("This is a test document. It contains information about Langchain and RAG. RAG stands for Retrieval Augmented Generation. Langchain is a framework for building LLM applications.")
+    f.write("This is a test document. It contains information about Langchain and RAG. RAG stands for Retrieval Augmented Generation. Langchain is a framework for building LLM applications.")
 
  # Create the RAG agent
  rag_agent = create_rag_agent("test_document.txt", OLLAMA_MODEL)
 
  # Run the agent
  while True:
-     query = input("Enter your query (or type 'exit')")
-     if query.lower() == "exit":
-         break
-     result = rag_agent({"question": query})
-     print(result["answer"])
+    query = input("Enter your query (or type 'exit')")
+    if query.lower() == "exit":
+        break
+    result = rag_agent({"question": query})
+    print(result["answer"])
