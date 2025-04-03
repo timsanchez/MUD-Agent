@@ -33,7 +33,7 @@ def create_rag_agent(document_path, ollama_model):
  db = Chroma.from_documents(texts, embedding_function=OllamaEmbeddings())
 
  # Create the conversational retrieval chain
- ollama_llm = Ollama(model=olllama_model)
+ ollama_llm = Ollama(model=ollama_model)
  qa_chain = ConversationalRetrievalChain.from_llm(
      ollama_llm, retriever=db.as_retriever(search_kwargs={"k": 2})
  )
