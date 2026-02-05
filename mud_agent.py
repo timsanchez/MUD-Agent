@@ -9,7 +9,7 @@ from state_tracker import StateTracker
 # Configuration (replace with your actual values)
 MUD_HOST = "127.0.0.1"
 MUD_PORT = 8000
-OLLAMA_MODEL = "gemma3:12b"
+OLLAMA_MODEL = "hello"
 USERNAME = "Hello"
 PASSWORD = "Hello"
 TIMEOUT = 120
@@ -32,21 +32,82 @@ def connect_to_mud(host, port):
       print(f"Error connecting to MUD: {e}")
       return None
 
-
 def parse_mud_response(response):
-  """Parses the MUD response and extracts relevant information."""
-  lines = response.splitlines(False)
+    """Parses the MUD response and extracts relevant information based on categories.
 
-  if len(lines) >= 2:
-      room_name = lines[0].strip()
-      room_description = lines[1].strip()
-      # Reassemble the rest of the lines into the room description
-      for i in range(2, len(lines)):
-          room_description += lines[i].strip() + "\n"
+    Categories:
+    - Room Information (name, description)
+    - Command Responses (feedback from actions)
+    - Environment Information (weather, time, events)
+    - Combat Information (hits, misses, damage)
+    - System Messages (errors, notifications)
+    """
+    parsed_data = {
+        "type": None,
+        "content": {},
+        "raw_text": response
+    }
+    lines = response.splitlines()
 
-      return {"room_name": room_name, "room_description": room_description}
-  else:
-      return {response}
+    # Skip empty responses
+    if not lines or all(not line.strip() for line in lines):
+        parsed_data["type"] = "empty"
+        return parsed_data
+
+    # Try to identify the type of response based on patterns
+
+    # Check for room information (typically starts with a room name followed by description)
+    if len(lines) >= 2 and not lines[0].startswith(('You ', 'Someone ', '>')):
+        parsed_data["type"] = "room"
+        parsed_data["content"] = {
+            "room_name": lines[0].strip(),
+            "room_description": "",
+            "exits": []
+        }
+
+        # Process description and look for exits
+        description = []
+        for line in lines[1:]:
+            line = line.strip()
+            if line.lower().startswith(("obvious exits:", "exits:")):
+                exits = line.split(":")[1].strip()
+                parsed_data["content"]["exits"] = [exit.strip() for exit in exits.split()]
+            elif line:  # Only add non-empty lines
+                description.append(line)
+
+        parsed_data["content"]["room_description"] = " ".join(description)
+
+    # Check for combat information
+    elif any(combat_term in response.lower() for combat_term in ['hits', 'misses', 'attacks', 'damage']):
+        parsed_data["type"] = "combat"
+        parsed_data["content"] = {
+            "combat_text": response.strip(),
+            "is_hit": 'hits' in response.lower(),
+            "is_miss": 'misses' in response.lower()
+        }
+
+    # Check for command responses (typically start with "You" or contain command feedback)
+    elif response.strip().startswith(("You ", "Someone ")):
+        parsed_data["type"] = "command_response"
+        parsed_data["content"] = {
+            "action_result": response.strip()
+        }
+
+    # Check for system messages
+    elif response.startswith(">") or any(error_term in response.lower() for error_term in ['error', 'cannot', 'invalid']):
+        parsed_data["type"] = "system"
+        parsed_data["content"] = {
+            "message": response.strip()
+        }
+
+    # Environment information (catch-all for other types of information)
+    else:
+        parsed_data["type"] = "environment"
+        parsed_data["content"] = {
+            "description": response.strip()
+        }
+
+    return parsed_data
 
 
 def get_llm_response(prompt):
@@ -103,7 +164,7 @@ def main():
       # Get initial room description
       response = mud_socket.recv(1024).decode('latin-1')
       parsed_response = parse_mud_response(response)
-      state_tracker.update_location(parsed_response["room_name"])
+      #state_tracker.update_location(parsed_response["room_name"])
 
       while True:
           # Construct prompt with state information
@@ -132,7 +193,7 @@ def main():
 
           # Receive next response from MUD
           response = mud_socket.recv(1024).decode('latin-1')
-          #print("Response: \n", response)
+          print("    Response: \n", response)
           parsed_response = parse_mud_response(response)
           #if parsed_response:
               #print(f"Parsed Response: {parsed_response}\n\n")
